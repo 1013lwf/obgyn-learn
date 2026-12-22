@@ -1,0 +1,25 @@
+{
+  "name": "妇产科学乐园 · 边学边玩",
+  "short_name": "妇产科学乐园",
+  "description": "《妇产科学》第10版边学边玩：37章学一学 + 单项/多项/不定项练习",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#e8f1f4",
+  "theme_color": "#0f4c5c",
+  "lang": "zh-CN",
+  "icons": [
+    {
+      "src": "./icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "./icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
