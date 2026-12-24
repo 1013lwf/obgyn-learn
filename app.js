@@ -298,7 +298,7 @@
     const lv = getLevel(S.xp);
     const mist = totalMistakeCount();
     return '<div class="top">' +
-      '<div class="brand" id="goHome"><span class="mark">妇</span>妇产科学乐园</div>' +
+      '<div class="brand" id="goHome"><span class="mark">妇</span>妇产医考晋阶</div>' +
       '<div class="top-stats">' +
         '<span class="pill lv">Lv.' + lv.cur.lv + ' ' + esc(lv.cur.title) + '</span>' +
         '<span class="pill xp">XP ' + S.xp + '</span>' +
@@ -489,8 +489,8 @@
     app.innerHTML = header() +
       '<main>' +
         '<section class="hero">' +
-          '<h1>妇产科学乐园 · 边学边玩</h1>' +
-          '<p>《妇产科学》（第10版）37 章精学精练 + 规培/主治/副高真题题库 + 不可回退病例分析人机对话。</p>' +
+          '<h1>妇产医考晋阶</h1>' +
+          '<p>规培 · 主治 · 副高 真题与病例人机实战，配套《妇产科学》（第10版）37 章精学精练。</p>' +
           '<div class="meta">' +
             '<span class="chip">教材 37 章 · ' + totalQ + ' 题（已掌握 ' + masteredN + '）</span>' +
             '<span class="chip">真题 ' + CMB_TOTAL + ' 题（已掌握 ' + cmbMasteredN + '）</span>' +
