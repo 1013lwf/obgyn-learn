@@ -1,4 +1,4 @@
-const CACHE_NAME = "obgyn-learn-v5";
+const CACHE_NAME = "obgyn-learn-v6";
 const ASSETS = [
   "./",
   "./index.html",
