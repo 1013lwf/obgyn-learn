@@ -431,7 +431,7 @@
           '<span id="cmbLoadingMsg" style="font-size:13px;color:#607d8b;align-self:center"></span>' +
         '</div>' +
       '</div>' +
-      '<div class="credit-note">题库来源：<strong>FreedomIntelligence/CMB</strong>（Apache-2.0 协议），已按规培结业、主治医师、副高（副主任/主任医师）分类并去重清洗。真题附官方参考答案，不含大段教材解析；答错题目会自动进入错题本。</div>';
+      '<div class="credit-note">题库来源：<strong>FreedomIntelligence/CMB</strong>（Apache-2.0 协议），已按规培结业、主治医师、副高（副主任/主任医师）分类并去重清洗。全部 6,672 道真题均已配备逐题医学解析与《妇产科学》（第10版）章节出处；答错题目会自动进入错题本。</div>';
   }
 
   function renderCasesSection() {
