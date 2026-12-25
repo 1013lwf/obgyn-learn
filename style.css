@@ -333,3 +333,28 @@ button.ghost:hover { border-color: #1b7a8a; color: #0f4c5c; }
   .nav-tab .nt-title { font-size: 12.5px; }
   .nav-tab .nt-sub { font-size: 10px; }
 }
+
+/* 统一解析与第10版教材出处样式 */
+.feedback .fb-ans { font-size: 14px; margin-bottom: 6px; }
+.feedback .fb-explain {
+  color: #263238; margin-top: 8px; padding: 9px 11px; border-radius: 9px;
+  background: rgba(255, 255, 255, 0.72); border: 1px solid rgba(15, 76, 92, 0.12);
+  font-size: 13.5px; line-height: 1.65;
+}
+.feedback .fb-explain.fb-pending { color: #546e7a; background: rgba(255, 255, 255, 0.55); }
+.feedback .fb-label { font-weight: 700; color: #0f4c5c; }
+.feedback .fb-src {
+  margin-top: 8px; padding: 6px 10px; border-radius: 8px;
+  background: rgba(15, 76, 92, 0.06); color: #0f4c5c;
+  font-size: 12.5px; line-height: 1.5; font-weight: 500;
+}
+.feedback .fb-src-label { font-weight: 700; }
+.summary-item .si-exp { font-size: 13px; color: #37474f; line-height: 1.6; margin-top: 4px; }
+.summary-item .si-src {
+  margin-top: 6px; font-size: 12px; color: #0f4c5c;
+  background: #f0f6f8; padding: 5px 9px; border-radius: 7px; font-weight: 500;
+}
+.mistake-src {
+  margin-top: 6px; font-size: 11.5px; color: #0f4c5c;
+  background: #eef6f8; padding: 4px 8px; border-radius: 6px; line-height: 1.45;
+}

@@ -212,6 +212,26 @@
     return r >= 0.85 ? "★★★" : r >= 0.45 ? "★★☆" : "★☆☆";
   }
 
+  function formatSource(q) {
+    const raw = q && (q.source || q.src) ? String(q.source || q.src).trim() : "";
+    if (!raw) return "";
+    if (raw.startsWith("《") || raw.startsWith("临床基础") || raw.startsWith("相关学科")) return raw;
+    return "《妇产科学》（第10版）" + raw;
+  }
+
+  function renderFeedbackDetail(q, isCmb) {
+    const explainHtml = q.explain
+      ? '<div class="fb-explain"><span class="fb-label">💡 答案解析：</span>' + esc(q.explain) + '</div>'
+      : (isCmb
+          ? '<div class="fb-explain fb-pending"><span class="fb-label">💡 答案解析：</span>逐题详解正在按主治/副高批次补充中，可先参考下方第10版教材对应章节。</div>'
+          : '');
+    const srcText = formatSource(q);
+    const srcHtml = srcText
+      ? '<div class="fb-src"><span class="fb-src-label">📖 教材出处：</span>' + esc(srcText) + '</div>'
+      : '';
+    return explainHtml + srcHtml;
+  }
+
   function formatAnswer(q) {
     const idxs = normalizeAnswer(q);
     const letters = "ABCDEFGH";
@@ -257,6 +277,7 @@
         options: q.options,
         answer: q.answer,
         explain: q.explain || "",
+        source: formatSource(q),
         wrongCount: (prev ? prev.wrongCount : 0) + 1,
         lastAt: Date.now()
       };
@@ -282,6 +303,7 @@
         options: sq.options,
         answer: sq.answer,
         explain: sq.explain || "",
+        source: formatSource(sq),
         wrongCount: (prev ? prev.wrongCount : 0) + 1,
         lastAt: Date.now()
       };
@@ -748,16 +770,13 @@
             : sc.points > 0
               ? "🟡 部分正确（选错扣分制得分：" + sc.points.toFixed(2) + " / 1.00 分）"
               : "❌ 回答有误";
-          const explainHtml = q.explain
-            ? '<div class="fb-explain">' + esc(q.explain) + '</div>'
-            : (mode === "cmb" ? '<div class="fb-explain" style="color:#607d8b">来源：FreedomIntelligence/CMB 真题库（附官方参考答案，无教材长解析）。</div>' : '');
+          const isCmbQ = mode === "cmb" || q._origin === "cmb";
           fbHtml = '<div class="feedback ' + fbCls + '">' +
             '<div class="fb-title">' + fbTitle +
               (scoreMode === "deduct" && q.type !== "single" ? '<span class="score-pill">+' + sc.points.toFixed(2) + ' 分</span>' : '') +
             '</div>' +
-            '<div><strong>参考答案：</strong>' + esc(formatAnswer(q)) + '</div>' +
-            explainHtml +
-            (q.source ? '<div class="fb-src">出处：' + esc(q.source) + '</div>' : '') +
+            '<div class="fb-ans"><strong>参考答案：</strong>' + esc(formatAnswer(q)) + '</div>' +
+            renderFeedbackDetail(q, isCmbQ) +
           '</div>';
         }
 
@@ -964,8 +983,8 @@
             '<div class="fb-title">' + fbTitle +
               '<span class="score-pill">得分 ' + sc.points.toFixed(2) + ' / 1.00</span>' +
             '</div>' +
-            '<div><strong>标准答案：</strong>' + esc(formatAnswer(sq)) + '</div>' +
-            '<div class="fb-explain">' + esc(sq.explain) + '</div>' +
+            '<div class="fb-ans"><strong>标准答案：</strong>' + esc(formatAnswer(sq)) + '</div>' +
+            renderFeedbackDetail(sq, false) +
           '</div>';
         }
 
@@ -1078,7 +1097,8 @@
         '</div>' +
         '<div class="si-q">' + esc(r.sq.prompt) + '</div>' +
         '<div class="si-a"><strong>标准答案：</strong>' + esc(formatAnswer(r.sq)) + '</div>' +
-        '<div class="si-exp">' + esc(r.sq.explain) + '</div>' +
+        '<div class="si-exp"><strong>答案解析：</strong>' + esc(r.sq.explain) + '</div>' +
+        (formatSource(r.sq) ? '<div class="si-src">📖 教材出处：' + esc(formatSource(r.sq)) + '</div>' : '') +
       '</div>';
     }).join("");
 
@@ -1128,27 +1148,35 @@
       chIds.forEach((id) => {
         const hit = QMAP[id];
         const m = S.mistakes[id];
+        const src = formatSource(hit.q);
         cards.push('<div class="ch-card" style="cursor:default">' +
           '<div class="num">教材 · 第' + hit.ch.no + '章 · ' + esc(typeLabel(hit.q.type)) + ' · 错 ' + m.wrongCount + ' 次</div>' +
           '<div class="title" style="font-size:13px;font-weight:600">' + esc(hit.q.q) + '</div>' +
-          '<div class="prog"><span>' + esc(hit.ch.title) + '</span></div></div>');
+          (src ? '<div class="mistake-src">📖 ' + esc(src) + '</div>' : '<div class="prog"><span>' + esc(hit.ch.title) + '</span></div>') +
+          '</div>');
       });
     }
     if (tab === "all" || tab === "cmb") {
       cmbIds.forEach((id) => {
         const m = S.cmbMistakes[id];
         const meta = CMB_META.find((x) => x.key === m.level);
+        const src = formatSource(m);
         cards.push('<div class="ch-card" style="cursor:default">' +
           '<div class="num">真题 · ' + esc(meta ? meta.short : m.level) + ' · ' + esc(typeLabel(m.type)) + ' · 错 ' + m.wrongCount + ' 次</div>' +
-          '<div class="title" style="font-size:13px;font-weight:600">' + esc(m.q) + '</div></div>');
+          '<div class="title" style="font-size:13px;font-weight:600">' + esc(m.q) + '</div>' +
+          (src ? '<div class="mistake-src">📖 ' + esc(src) + '</div>' : '') +
+          '</div>');
       });
     }
     if (tab === "all" || tab === "case") {
       caseIds.forEach((id) => {
         const m = S.caseMistakes[id];
+        const src = formatSource(m);
         cards.push('<div class="ch-card" style="cursor:default">' +
           '<div class="num">病例 · ' + esc(m.level) + ' · ' + esc(typeLabel(m.type)) + ' · 错 ' + m.wrongCount + ' 次</div>' +
-          '<div class="title" style="font-size:13px;font-weight:600">' + esc(m.q) + '</div></div>');
+          '<div class="title" style="font-size:13px;font-weight:600">' + esc(m.q) + '</div>' +
+          (src ? '<div class="mistake-src">📖 ' + esc(src) + '</div>' : '') +
+          '</div>');
       });
     }
 
@@ -1181,13 +1209,13 @@
       if (tab === "all" || tab === "cmb") {
         cmbIds.forEach((id) => {
           const m = S.cmbMistakes[id];
-          pool.push({ id: m.id, type: m.type, q: m.q, options: m.options, answer: m.answer, explain: m.explain, _origin: "cmb", _cmbLevel: m.level });
+          pool.push({ id: m.id, type: m.type, q: m.q, options: m.options, answer: m.answer, explain: m.explain, source: m.source || "", _origin: "cmb", _cmbLevel: m.level });
         });
       }
       if (tab === "all" || tab === "case") {
         caseIds.forEach((id) => {
           const m = S.caseMistakes[id];
-          pool.push({ id: m.id, type: m.type, q: m.q, options: m.options, answer: m.answer, explain: m.explain, noShuffle: true, _origin: "case" });
+          pool.push({ id: m.id, type: m.type, q: m.q, options: m.options, answer: m.answer, explain: m.explain, source: m.source || "", noShuffle: true, _origin: "case" });
         });
       }
       if (!pool.length) return;
